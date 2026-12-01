@@ -1,6 +1,8 @@
 ---
 name: my-voice
 description: Generate speech in the user's own cloned voice (ElevenLabs). Use when the user wants narration, a voiceover or an audio version of a text "in my voice", for example for demo and explainer videos.
+metadata:
+  group: write
 ---
 
 # My voice
