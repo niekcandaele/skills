@@ -184,9 +184,12 @@ Use this path when changes affect UI components, pages, or client-side behavior.
 
 **Confirm browser capability first (probe, don't assume):**
 
-Your browser is the Playwright MCP server. Confirm it can actually launch by
-*using* it — navigate to `about:blank` (or straight to the app URL once you have
-it) and see if it succeeds. Do **not** infer availability from `which chrome`,
+Your browser is the Playwright MCP server, unless the host's own instructions
+(for example the user's global agent instructions) name a browser tool for this
+environment; then navigate and interact with that one, and capture any required
+screenshot with the mechanism below if it cannot. Confirm whichever browser you
+use can actually launch by *using* it — navigate to `about:blank` (or straight to
+the app URL once you have it) and see if it succeeds. Do **not** infer availability from `which chrome`,
 `google-chrome`, or whether `DISPLAY` is set: Playwright manages its own Chromium
 build under `$PLAYWRIGHT_BROWSERS_PATH` / `~/.cache/ms-playwright/`, off `PATH`,
 and headless renders off-screen with no display server. A bare `PATH` and an
