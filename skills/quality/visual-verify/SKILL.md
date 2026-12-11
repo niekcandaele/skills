@@ -82,6 +82,14 @@ over-assigns, and self-skipping is correct behavior, not failure.
 | Static HTML artifact (report, docs build, generated page) | 2 | headless Chrome `--screenshot` against `file://…` |
 | PDF artifact | 3 | `Read` the PDF directly — native vision, no rendering step |
 
+Tier 1's default browser is Playwright MCP. When the host's own instructions (for
+example the user's global agent instructions) name a browser tool for this
+environment and it launches and can capture screenshots, it satisfies Tier 1 on
+its own; use it for navigation, interaction and capture alike, before the
+ladder's Playwright and Chrome rungs are consulted. If it fails to launch or
+cannot capture, use Playwright for the whole target, never mixing sessions, and
+the ladder applies unchanged.
+
 ### Degradation ladder
 
 Work down this ladder before ever declaring a mechanism missing:

@@ -184,9 +184,22 @@ Use this path when changes affect UI components, pages, or client-side behavior.
 
 **Confirm browser capability first (probe, don't assume):**
 
-Your browser is the Playwright MCP server. Confirm it can actually launch by
-*using* it — navigate to `about:blank` (or straight to the app URL once you have
-it) and see if it succeeds. Do **not** infer availability from `which chrome`,
+Your browser is the Playwright MCP server, unless the host's own instructions
+(for example the user's global agent instructions) name a browser tool for this
+environment. One browser per flow:
+
+- If the host-named browser launches and can do everything the flow needs
+  (navigate, click, type, key presses, evaluate script, read console where a
+  step needs it, capture the required screenshots), use it for the whole flow;
+  wherever a later step names a Playwright tool, use that browser's equivalent.
+- If it fails to launch or lacks a capability the flow needs (commonly
+  screenshots), run the whole flow in Playwright instead. The self-heal and
+  failure codes below then apply unchanged. Never split one flow across
+  sessions, because a screenshot from another session can show a different state.
+
+Confirm the browser you
+choose can actually launch by *using* it — navigate to `about:blank` (or straight to
+the app URL once you have it) and see if it succeeds. Do **not** infer availability from `which chrome`,
 `google-chrome`, or whether `DISPLAY` is set: Playwright manages its own Chromium
 build under `$PLAYWRIGHT_BROWSERS_PATH` / `~/.cache/ms-playwright/`, off `PATH`,
 and headless renders off-screen with no display server. A bare `PATH` and an
