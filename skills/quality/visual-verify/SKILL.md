@@ -84,9 +84,11 @@ over-assigns, and self-skipping is correct behavior, not failure.
 
 Tier 1's default browser is Playwright MCP. When the host's own instructions (for
 example the user's global agent instructions) name a browser tool for this
-environment, drive that browser instead for navigation and interaction, and take
-the screenshot with the tier's usual mechanism if it cannot. The ladder below
-applies to whichever browser Tier 1 uses.
+environment and it launches and can capture screenshots, it satisfies Tier 1 on
+its own; use it for navigation, interaction and capture alike, before the
+ladder's Playwright and Chrome rungs are consulted. If it fails to launch or
+cannot capture, use Playwright for the whole target, never mixing sessions, and
+the ladder applies unchanged.
 
 ### Degradation ladder
 
