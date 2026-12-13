@@ -38,8 +38,10 @@ mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function launchChrome(profileDir) {
+  // Chrome's sandbox stays on. Where it cannot start (some containers), opt out with SHOOT_NO_SANDBOX=1.
+  const sandbox = process.env.SHOOT_NO_SANDBOX === '1' ? ['--no-sandbox'] : [];
   const chrome = spawn(CHROME, [
-    '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+    '--headless=new', ...sandbox, '--disable-gpu', '--hide-scrollbars',
     '--remote-debugging-port=0', `--user-data-dir=${profileDir}`, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const endpoint = new Promise((resolveEndpoint, reject) => {

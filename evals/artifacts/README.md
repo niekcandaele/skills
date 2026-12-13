@@ -63,7 +63,10 @@ login (a symlink) and the arm's skill, if it has one. The arm's guidance is
 appended to the system prompt, because a `CLAUDE.md` in an overridden config
 directory was not loaded when probed. The maintainer's own instructions,
 installed skills and MCP servers never reach a builder. The harness's
-built-in skills do, in every arm alike. A skill arm builds with the skill as
+built-in skills do, in every arm alike. A builder receives a named few
+environment variables (`PASSED_ENV` in `run.py`) and none of the rest. It
+still works with your login and may run shell commands, so build only cases
+you wrote yourself. A skill arm builds with the skill as
 it stands in the checkout; the copy each trial used stays in its
 `claude-home/skills/`.
 

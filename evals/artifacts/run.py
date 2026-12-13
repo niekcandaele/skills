@@ -41,6 +41,7 @@ BUILD_TASK = (
     "is in `sources/`. Save it as `page.html` in this directory. Just build it, don't ask "
     "me anything first. Reply with one line when it is done."
 )
+PASSED_ENV = ("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR", "TZ", "USER", "LOGNAME", "SHELL", "CHROME_BIN")
 BUILD_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
 BUILD_TIMEOUT_S = 50 * 60
 GRADE_TIMEOUT_S = 15 * 60
@@ -115,7 +116,8 @@ def harness_home(root: Path, skill: str | None = None) -> dict:
     if skill:
         source = REPO / skill
         shutil.copytree(source, config / "skills" / source.name, dirs_exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")}
+    # A builder runs shell commands, so it gets a named few variables and none of the caller's secrets.
+    env = {k: os.environ[k] for k in PASSED_ENV if k in os.environ}
     return {**env, "HOME": str(root / "home"), "CLAUDE_CONFIG_DIR": str(config)}
 
 
