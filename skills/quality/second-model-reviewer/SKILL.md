@@ -515,7 +515,7 @@ token counts from its usage report, when the backend file names one.
 ```markdown
 # Second-Model Review Report
 
-**Backend:** antigravity (gemini-4-carbon-medium)
+**Backend:** antigravity (gemini-4-neon-medium)
 
 ## Status
 COMPLETED
@@ -536,7 +536,7 @@ Backend ran 21m 10s; usage: 814k total tokens.
 ```markdown
 # Second-Model Review Report
 
-**Backend:** antigravity (gemini-4-carbon-medium)
+**Backend:** antigravity (gemini-4-neon-medium)
 
 ## Status
 BACKEND_TAMPERED
