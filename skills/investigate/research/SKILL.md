@@ -102,13 +102,12 @@ Combine the branch reports into one coherent investigation — don't just concat
 Invoke the **`rich-page` skill via the Skill tool**, passing the saved report as the source:
 
 ```
-Build a rich visual HTML page from this research report: ./research-<topic-slug>.md
-Audience: <whoever the user mentioned, else "the user / their team">. Language: <match the report>.
+Build an HTML page from this research report: ./research-<topic-slug>.md
+Reader: <whoever the user mentioned, else the user>. Language: <match the report>.
 Output path: ./research-<topic-slug>.html
-Just build it — don't ask for confirmation on the visual plan.
 ```
 
-`rich-page` accepts a research bundle as a source — its Phase 1 reads the markdown report end-to-end and identifies "candidate visual moments" (charts for quantitative claims, comparison toggles for "X vs Y" branches, node diagrams for any architecture mentioned, etc.). Telling it "just build it" skips the Phase 2 confirmation pause so the deep-research run ends with the artifact in hand, not another approval gate. When it's done, hand back both paths to the user — the markdown report and the HTML page — in one short message, and note they can ask for any branch to be re-researched or the page restyled.
+When it's done, hand back both paths to the user — the markdown report and the HTML page — in one short message, and note they can ask for any branch to be re-researched.
 
 ---
 

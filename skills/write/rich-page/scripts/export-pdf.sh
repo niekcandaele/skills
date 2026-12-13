@@ -2,9 +2,8 @@
 # export-pdf.sh — render a rich-page HTML file to PDF.
 #
 # Uses headless Chrome's native print-to-PDF. No Python or Node
-# dependencies. The page's own @media print block (provided by
-# assets/base.css) controls pagination, animation suppression, and
-# nav-chrome hiding so this script stays minimal.
+# dependencies. The page's own @media print block controls pagination and
+# shows every animated visual at rest, so this script stays minimal.
 #
 # Usage:
 #   export-pdf.sh <page.html> [-o output.pdf] [--chrome <binary>] [--wait-ms N]
@@ -16,8 +15,7 @@ usage() {
 Usage: export-pdf.sh <page.html> [options]
 
 Render a rich-page HTML file to PDF using headless Chrome. The page
-prints with @media print rules from base.css applied (nav chrome
-hidden, reveal animations forced visible, link URLs annotated).
+prints with its own @media print rules applied.
 
 Arguments:
   <page.html>            Path to the HTML file.
@@ -38,8 +36,8 @@ Example:
 
 Dependencies:
   - Chromium or Google Chrome installed on the system.
-  - The HTML page should include the @media print rules from
-    rich-page's assets/base.css so pagination behaves.
+  - The HTML page should carry @media print rules so pagination behaves
+    and animated visuals print at rest.
 EOF
 }
 

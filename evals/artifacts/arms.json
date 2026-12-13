@@ -1,0 +1,9 @@
+{
+  "baseline": {
+    "about": "The builder rules alone: picture-first, CDN libraries, dark ground, render and look. No skill."
+  },
+  "rich-page": {
+    "about": "The builder rules plus the rich-page skill as it stands in this checkout, invoked explicitly.",
+    "skill": "skills/write/rich-page"
+  }
+}
