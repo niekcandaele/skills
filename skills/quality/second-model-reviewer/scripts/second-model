@@ -14,7 +14,8 @@ Usage: second-model <command>
   probe                          list each backend: installed, authenticated
   resolve                        print the backend to review with: backend= model= fallback=
                                  (plus configured= when falling back)
-  use <backend> [--model <m>]    choose a backend explicitly
+  use <backend> [--model <m>]    choose a backend explicitly; --model pins a model,
+                                 without it the backend's default is followed
   record <backend> <status>      remember a review's outcome for that backend
   status                         print the config file
 
@@ -43,7 +44,7 @@ binary_of() {
 
 default_model_of() {
   case "$1" in
-    antigravity) echo gemini-4-carbon-medium ;;
+    antigravity) echo gemini-4-neon-medium ;;
     codex) echo "" ;;
   esac
 }
@@ -133,12 +134,14 @@ cmd_resolve() {
       echo NO_BACKEND_AVAILABLE
       exit 3
     fi
-    choose "$next" "$(default_model_of "$next")" probe
+    choose "$next" "" probe
     emit "$next" "$(default_model_of "$next")" false
     return
   fi
 
-  model=$(jq -r '.model // empty' <<<"$config")
+  # Only `use --model` pins a model. A probe never chose one, so a model an older
+  # probe stored is ignored and the machine follows the current default.
+  model=$(jq -r 'if .chosen_by == "probe" then empty else .model // empty end' <<<"$config")
   [[ -n "$model" ]] || model=$(default_model_of "$backend")
   [[ -n "$model" ]] && check_model "$backend" "$model"
 
@@ -158,10 +161,9 @@ cmd_resolve() {
 
 cmd_use() {
   [[ $# -ge 1 ]] || die_usage "use needs a backend"
-  local backend="$1" model
+  local backend="$1" model=""
   shift
   binary_of "$backend" >/dev/null
-  model=$(default_model_of "$backend")
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --model)
@@ -175,7 +177,7 @@ cmd_use() {
   [[ -n "$model" ]] && check_model "$backend" "$model"
   installed "$backend" || echo "second-model: warning: $(binary_of "$backend") is not on PATH; resolve will probe instead" >&2
   choose "$backend" "$model" user
-  emit "$backend" "$model" false
+  emit "$backend" "${model:-$(default_model_of "$backend")}" false
 }
 
 cmd_record() {

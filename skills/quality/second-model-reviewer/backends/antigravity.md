@@ -7,7 +7,7 @@ rule there still applies.
 |---|---|
 | Prerequisites | `which agy` |
 | Login check (used by `second-model`) | `agy models` exits 0 |
-| Model | `gemini-4-carbon-medium` by default — High measured up to 35 min on large PRs; `gemini-4-carbon-{low,medium,high}` need Google AI Ultra |
+| Model | `gemini-4-neon-medium` by default — quota is spent in proportion to token cost, and on Carbon Medium 30 reviews used 43% of an Ultra week (2026-12-13); `gemini-4-carbon-{low,medium,high}` need Google AI Ultra |
 | Structured verdict | `.structured_output.findings` in `$TMP_REVIEW_DIR/agy.json` |
 | Fallback source | `.response` in `$TMP_REVIEW_DIR/agy.json` — a JSON string to parse, or prose |
 | Log to quote | `.error` and `.status` in `agy.json`, then the tail of `$TMP_REVIEW_DIR/agy.stderr` |
@@ -90,7 +90,7 @@ Report `usage` token counts in the Notes when present.
 
 ## Run time
 
-Measured 2026-11-22, Carbon High (the default is now Medium for speed). Wall clock does not track diff size closely. Large PRs spend 737k-1.06M tokens.
+Measured 2026-11-22 on Carbon High, up to 35 min on large PRs; the default is now Neon Medium, not yet measured. Wall clock does not track diff size closely. Large PRs spend 737k-1.06M tokens.
 
 | Diff | Wall clock |
 |---|---|
