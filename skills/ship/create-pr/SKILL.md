@@ -22,9 +22,9 @@ Parse `$ARGUMENTS` for:
 - Optional quoted title.
 - `--context=<path>` — structured caller context such as an implementation journey,
   friction log, terminal state, and testing hints.
-- `--no-push` — on an existing change's default update path, never retry or publish a local
-  commit. The body is updated; an explicitly supplied quoted title remains an intentional
-  title update.
+- `--no-push` — on an existing change's default update path, leave local work unpublished:
+  no staging, commit, or push. The body is refreshed from the observed remote head; an
+  explicitly supplied quoted title remains an intentional title update.
 - `--base=<branch>` — exact target branch.
 - `--pr=<reference>` — explicit PR/MR URL or number/IID; lifecycle callers outside the
   feature worktree must supply it.
@@ -165,9 +165,10 @@ operation failure.
 
 ### Rich create/update (default)
 
-Run every remaining phase. This preserves standalone behavior: prepare git state, compose
-a rich description, create or update the change, and apply available labels. Updating an
-existing draft preserves its draft state.
+Run every remaining phase: prepare git state, publish the work in this checkout, compose a
+rich description, create or update the change, and apply available labels. One call leaves
+the change showing the current code and its proof, whether it is new or already open.
+Updating an existing draft preserves its draft state.
 
 ## Phase 2: Prepare git state
 
@@ -183,7 +184,7 @@ Inspect `PR_SELECTOR` first. Choose the target in this order:
 If an existing PR/MR is found, keep its selected source branch and skip branch creation.
 For any existing change, require a supplied `--base` to equal its observed target; existing
 lifecycle and refresh paths never retarget a review.
-When mutation would push, require that source to equal the current local branch. When no
+A `--draft` or `--push` call requires that source to equal the current local branch. When no
 change exists, check whether the current branch differs from the target and has commits in
 `{BASE_REMOTE}/{target}..HEAD`; if so, it is already the feature branch and must be reused.
 
@@ -200,17 +201,25 @@ branch.
 
 ### Commit and push
 
-For the default standalone path with no existing PR/MR, stage all relevant uncommitted
-changes and create a descriptive commit on the feature branch. When a change already
-exists, skip branch creation, staging, commit, and push exactly as the standalone interface
-historically did; refresh its description from the selected remote head. Existing updates
-never mutate labels, with or without `--no-push`. For lifecycle calls made
-by an orchestrator, reuse its commits; never squash or amend player-turn history.
+On the default path with no existing PR/MR, stage all relevant uncommitted changes and
+create a descriptive commit on the feature branch.
 
-Only a new default change or explicit `--draft`/`--push` lifecycle operation may push.
-Push through the forge binding only when the remote does not already contain current full
-HEAD. Existing default updates and `--no-push` preserve the observed remote head even when
-local HEAD is ahead. A failed push ends a lifecycle path immediately.
+On the default path with an existing PR/MR whose source branch is the current local branch,
+publish what the remote head lacks before describing it. A description refreshed from an
+older head hides the latest work from the reviewer while reporting the change as updated.
+Stage relevant uncommitted changes into a descriptive commit, then push when local HEAD is
+ahead of the inspected remote head. Require that remote head to be an ancestor of local HEAD: divergence
+is an `OPERATION_FAILED: push` for the caller to resolve, and nothing is forced or rebased
+to get past it. After a push, inspect again and carry the new remote head into Phase 3.
+
+`--no-push` skips staging, commit, and push. So does an existing change selected with `--pr`
+while the checkout is on another branch. Both refresh the description from the observed
+remote head, even when local HEAD is ahead. Existing updates never mutate labels. For lifecycle
+calls made by an orchestrator, reuse its commits; never squash or amend player-turn history.
+
+Only the default path without `--no-push` and the explicit `--draft`/`--push` lifecycle
+operations may push. Push through the forge binding only when the remote does not already
+contain current full HEAD. A failed push ends the invocation immediately.
 
 ## Phase 3: Gather context
 
@@ -381,7 +390,7 @@ the markers; if that boundary is ambiguous, fail instead of risking unrelated co
 ## Phase 5: Mutate the PR/MR
 
 For the default path, invoke `create` for a new normal reviewable change or `update` for the
-selected existing one. An existing standalone refresh replaces only the body and does not
+selected existing one. Updating an existing change replaces only the body and does not
 send title, base, or label mutations. When the caller supplied an explicit quoted title,
 update that title deliberately; otherwise preserve the provider's current title, including
 a concurrent human edit. Treat a supplied `--base` as an equality assertion against the
@@ -432,8 +441,8 @@ REVIEWER: requested (<handle>) | not-requested (<reason>) | failed (<reason>) | 
 TESTING_PLAN: <n> verified, <n> failed, <n> unverified | not-composed
 ```
 
-For standalone use, precede the block with a short human summary of labels and description
-sections. On failure replace the block with:
+For standalone use, precede the block with a short human summary of the commits pushed,
+labels, and description sections. On failure replace the block with:
 
 ```text
 OPERATION_FAILED: <push | inspect | fetch-head | create | draft | update | ready | merge-policy | merge>

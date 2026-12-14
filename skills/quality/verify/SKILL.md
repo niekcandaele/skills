@@ -1326,7 +1326,8 @@ covering the changed files; fixing is done when they are green.
 
 **5. Summarize.** What was fixed, what was left and why, anything still red.
 
-**6. Return control.** Do not re-run verify. Do not commit.
+**6. Return control.** This pass is over: leave the fixes in the working tree for the caller,
+who decides whether to verify again and who commits and publishes them.
 
 ## CRITICAL: No Hiding Issues
 
