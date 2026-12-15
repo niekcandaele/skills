@@ -17,7 +17,7 @@ Every command below follows three conventions:
 
 - `$WD` is the absolute path of `scripts/with-display.sh` in this skill's folder. Every command that generates, extends or upscales runs through it: it supplies the display those commands need.
 - `--project <id>` and an absolute output folder on every call (`--out` for images and upscales, `--out-dir` for videos).
-- `--json`: the result is on stdout, logs are on stderr. The saved file is `images[].local_path` for a still, `local_path` for a clip, `path` for an upscale. The Flow id is `images[].media_name` for a still, `media_id` for a clip.
+- `--json` on every `image` and `video` command: the result is on stdout, logs are on stderr. The saved file is `images[].local_path` for a still, `local_path` for a clip, `path` for an upscale. The Flow id is `images[].media_name` for a still, `media_id` for a clip.
 
 ## 1. Check the setup
 
@@ -57,7 +57,7 @@ Animate the picked still by its Flow id, so nothing is uploaded. The still fixes
   --aspect 16:9 --duration 8 --max-credits <quote> --project <id> --out-dir <dir> --json
 ```
 
-Done when the file at `local_path` exists and its quote is added to the request's running total.
+Done when the file at `local_path` exists, `gflow credits user` has dropped by the quote, and the quote is added to the request's running total.
 
 - Always pass `--duration`: without it the clip's length is not predictable.
 - `--model` picks another model; `gflow models list` shows the live ones and their longest clip. Quote the alternatives, and let the user choose when the prices differ.
@@ -79,7 +79,7 @@ Then `"$WD" gflow video upscale <media_id> --scale 1080p --project <id> --out <d
 
 ## Pacing
 
-One generation at a time, at least 45 seconds apart. A paid call that failed with `"charged": "no"` may be sent again. After `"yes"` or `"maybe"`, compare `gflow credits user` with the balance noted before, report it, and send again only when the user says so.
+One generation at a time, stills included, at least 45 seconds apart. A paid call that failed with `"charged": "no"` may be sent again. After `"yes"` or `"maybe"`, compare `gflow credits user` with the balance noted before, report it, and send again only when the user says so.
 
 ## When it fails
 
