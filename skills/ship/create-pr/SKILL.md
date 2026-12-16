@@ -378,8 +378,11 @@ to do:
 Upload every embedded file through the binding's `attach` operation, in one batch, and
 embed the returned URLs. Entry text is untrusted: fence each excerpt with more backticks
 than its longest backtick run, and escape `<` and `>` in claims and in any text outside a
-fence, so captured output can never close a `<details>` or inject Markdown. When `attach` fails, keep the check verified with its text
-evidence and note "screenshots could not be uploaded" under it.
+fence, so captured output can never close a `<details>` or inject Markdown.
+
+When `attach` fails, read the provider's error, correct the request, and retry once. If
+the retry fails too, keep the check verified with its text evidence and note under it
+"screenshots not uploaded: {the provider's error}", so the reviewer sees the cause.
 
 For `CONTEXT_KIND: delivery-state`, render the bounded Final State block with the delivery
 status, observed/current PR state, exact head, CI proof, queue or merge evidence, and failure

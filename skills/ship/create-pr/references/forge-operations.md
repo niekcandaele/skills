@@ -295,12 +295,21 @@ glab -R "$BASE_REPOSITORY_SELECTOR" mr view "$MR_IID" --output json \
 glab -R "$BASE_REPOSITORY_SELECTOR" label list --output json
 glab -R "$BASE_REPOSITORY_SELECTOR" mr update "$MR_IID" --label "$LABEL" --yes
 
-# attach: the project uploads API returns each file's project-relative URL
+# attach: the project uploads API takes a multipart file part and returns the file's
+# project-relative URL. --form sends that part; -F sends the file's text as an ordinary
+# parameter, which GitLab answers with HTTP 400.
+ATTACH_FAILED=0
 for f in "${FILES[@]}"; do
-  UPLOAD_PATH=$(glab api --hostname "$BASE_HOST" -X POST "projects/$BASE_PROJECT_ID/uploads" \
-    -F "file=@$STORE/$f" | jq -er .full_path)
-  echo "https://$BASE_HOST$UPLOAD_PATH"
+  if RESPONSE=$(glab api --hostname "$BASE_HOST" -X POST "projects/$BASE_PROJECT_ID/uploads" \
+       --form "file=@$STORE/$f") &&
+     UPLOAD_PATH=$(echo "$RESPONSE" | jq -er .full_path); then
+    echo "https://$BASE_HOST$UPLOAD_PATH"
+  else
+    echo "attach failed for $f: $RESPONSE" >&2
+    ATTACH_FAILED=1
+  fi
 done
+test "$ATTACH_FAILED" -eq 0
 ```
 
 Inspect again after `draft` or `ready`; confirm the returned draft/work-in-progress state.
