@@ -357,7 +357,7 @@ failure.
 
 ### 4c. Terminal Exercise Path
 
-Use this path when the change alters what a terminal shows. Capture each claim as a
+Use this path for claims about how terminal output looks. Capture each such claim as a
 terminal screenshot, before and after, following the `evidence` skill's **Terminal
 screenshots** section, and judge pass or fail from the PNGs and the command's text output.
 A change with no app behind it (a script, a shell config, a statusline) has nothing to

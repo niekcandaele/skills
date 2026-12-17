@@ -97,7 +97,8 @@ from a tape saved as `files/{slug}-{width}-{suffix}-after.tape`, where `{width}`
 tape's `Set Width`. Its before twin, `-before.tape`, is identical but for its output paths. Run each tape from
 its own checkout (the branch, or the merge-base worktree) and set the entry's `command` to
 `cd <checkout> && vhs <store>/files/{slug}-{width}-{suffix}-after.tape`, so the tape is
-the recipe to re-run:
+the recipe to reproduce it. A re-run is a new capture: copy the tape under a new suffix,
+change its output paths to match, and write a new entry:
 
 ```tape
 Set Shell bash
@@ -141,7 +142,9 @@ the PNG pair carries the comparison.
 
 When `vhs` or a tool it drives (`ttyd`, `ffmpeg`, Chrome) is missing or fails to start,
 capture an excerpt instead, and record its real command with the reason appended:
-`<command>  # terminal screenshot unavailable: <reason>`.
+`<command>  # terminal screenshot unavailable: <reason>`. An excerpt cannot show how output
+looks, so give that entry `result: "observed"`: the visual claim stays unverified until a
+human or a later screenshot checks it.
 
 **Before captures** are the default whenever the change alters something that existed at
 the merge base: a reviewer judges a change by comparing it. Capture the same view or
