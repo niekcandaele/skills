@@ -69,7 +69,7 @@ the name exists, draw a new suffix.
   It is the join key `create-pr` matches on. When a caller hands over an exact check
   list, copy each check's wording verbatim; otherwise write the user-visible behavior,
   not the internal step.
-- `kind` — `screenshot` | `output` | `log` | `http`.
+- `kind` — `screenshot` | `recording` | `output` | `log` | `http`.
 - `files` — paths relative to the store.
 - `before` — the matching capture from before the change, or `"new-feature"` when there
   was nothing to capture, or `null` when the kind has no meaningful before (a test-suite
@@ -88,6 +88,54 @@ points at. Capture full-page at the viewports the change affects.
 with its stack frame, the response body. Ten meaningful lines beat a ten-thousand-line
 log a reviewer will never open. Keep the full log beside it as a second file only when
 the excerpt cannot stand alone.
+
+**Terminal screenshots** prove output whose look is the claim: color, alignment, layout,
+a prompt, a TUI, a statusline. Plain output (a printed value, an exit code, a test count)
+stays an excerpt, because text a reviewer can search and copy beats a picture of it.
+Render the terminal with VHS (`vhs`, which drives `ttyd` and `ffmpeg`) from a tape saved
+as `files/{slug}-{suffix}-after.tape`, and its before twin as `-before.tape`, identical but
+for the Screenshot path. Run `vhs` from the checkout under test, since the tape's commands
+run in the current directory, and set the entry's `command` to
+`cd <checkout> && vhs <store>/files/{slug}-{suffix}-after.tape`, so the tape is the recipe
+to re-run:
+
+```tape
+Set Shell bash
+Set Width 1000
+Set Height 400
+Set FontSize 18
+Set TypingSpeed 10ms
+Hide
+Type `export HOME=$(mktemp -d)`
+Enter
+Ctrl+L
+Show
+Type `my-cli status; echo "cap""tured"`
+Enter
+Wait+Screen /captured/
+Screenshot "/abs/store/files/status-1000-a3f9-after.png"
+```
+
+- **Wait on a marker** the typed line cannot match: split it in the command
+  (`"cap""tured"`) and wait with `Wait+Screen`. A plain `Wait` reads only the last line,
+  which is the prompt again by the time the output has printed.
+- **Keep setup off screen.** Put environment setup between `Hide` and `Ctrl+L` `Show`
+  (`Hide` stops frames but leaves the typed text on screen; `Ctrl+L` clears it), or in a
+  helper script outside the checkout, so the screenshot shows only the command the claim
+  is about.
+- **Quote absolute paths.** The tape parser splits an unquoted path at `-`.
+- **Fix the size.** Keep Width, Height and FontSize identical for before and after, and
+  make Height hold the whole command and its output; anything taller scrolls off the
+  screenshot.
+- **Look at the PNG** before writing the entry. It must show the claim, and a tape that
+  timed out writes no file.
+
+The PNG is `kind: screenshot`, named and paired with its before capture like a browser
+screenshot. When motion or interaction is the claim (a prompt answered, a live redraw),
+add `Output "/abs/store/files/{slug}-{width}-{suffix}-after.gif"` to the tape (without
+`Output`, VHS writes no GIF) and record the GIF as `kind: recording`, with the PNG of its
+final frame as a separate screenshot entry. When `vhs` is not on `PATH`, capture an excerpt instead and say `vhs not installed`
+in `command`.
 
 **Before captures** are the default whenever the change alters something that existed at
 the merge base: a reviewer judges a change by comparing it. Capture the same view or
