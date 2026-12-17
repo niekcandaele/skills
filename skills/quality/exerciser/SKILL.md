@@ -357,20 +357,11 @@ failure.
 
 ### 4c. Terminal Exercise Path
 
-Use this path when the change alters what a terminal shows: colored or aligned output, a
-prompt, a TUI, a statusline, a redraw. The `evidence` skill's **Terminal screenshots**
-section holds the tape mechanics; follow it. A change with no app behind it (a script, a
-shell config, a statusline) has nothing to start, so section 3 does not apply.
-
-1. Write one tape per claim and run it from your checkout. Read the PNG: it shows the claim,
-   or the step fails.
-2. For behavior that existed at the merge base, run the same tape from the merge-base
-   worktree into a `-before.png`, at the same size.
-3. Judge pass or fail from the PNG and the command's text output. A GIF is for the human
-   reviewer, so record one only when motion or interaction is the claim.
-
-When `vhs` is missing, exercise the command anyway, save an excerpt, and note in the
-report that terminal screenshots were unavailable.
+Use this path when the change alters what a terminal shows. Capture each claim as a
+terminal screenshot, before and after, following the `evidence` skill's **Terminal
+screenshots** section, and judge pass or fail from the PNGs and the command's text output.
+A change with no app behind it (a script, a shell config, a statusline) has nothing to
+start, so section 3 does not apply.
 
 ### 5. Backend Exercise Path
 

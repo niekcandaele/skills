@@ -92,12 +92,12 @@ the excerpt cannot stand alone.
 **Terminal screenshots** prove output whose look is the claim: color, alignment, layout,
 a prompt, a TUI, a statusline. Plain output (a printed value, an exit code, a test count)
 stays an excerpt, because text a reviewer can search and copy beats a picture of it.
-Render the terminal with VHS (`vhs`, which drives `ttyd` and `ffmpeg`) from a tape saved
-as `files/{slug}-{suffix}-after.tape`, and its before twin as `-before.tape`, identical but
-for the Screenshot path. Run `vhs` from the checkout under test, since the tape's commands
-run in the current directory, and set the entry's `command` to
-`cd <checkout> && vhs <store>/files/{slug}-{suffix}-after.tape`, so the tape is the recipe
-to re-run:
+Render the terminal with VHS (`vhs`, which drives `ttyd`, `ffmpeg` and a headless Chrome)
+from a tape saved as `files/{slug}-{width}-{suffix}-after.tape`, where `{width}` is the
+tape's `Set Width`. Its before twin, `-before.tape`, is identical but for its output paths. Run each tape from
+its own checkout (the branch, or the merge-base worktree) and set the entry's `command` to
+`cd <checkout> && vhs <store>/files/{slug}-{width}-{suffix}-after.tape`, so the tape is
+the recipe to re-run:
 
 ```tape
 Set Shell bash
@@ -106,23 +106,26 @@ Set Height 400
 Set FontSize 18
 Set TypingSpeed 10ms
 Hide
-Type `export HOME=$(mktemp -d)`
+Type `export HOME=$(mktemp -d) && cp -r config/my-cli "$HOME/.my-cli"`
 Enter
 Ctrl+L
 Show
-Type `my-cli status; echo "cap""tured"`
+Type `./bin/my-cli status; echo "cap""tured"`
 Enter
 Wait+Screen /captured/
 Screenshot "/abs/store/files/status-1000-a3f9-after.png"
 ```
 
+- **Run the checkout's own code.** The tape's commands run in the current directory, so
+  call the checkout's build or script by relative path (`./bin/my-cli`, `go run .`) and
+  copy the checkout's config into the scratch `HOME`. A command found on `PATH`, or config
+  read from the real `HOME`, is the same in both checkouts and makes before and after
+  identical.
 - **Wait on a marker** the typed line cannot match: split it in the command
   (`"cap""tured"`) and wait with `Wait+Screen`. A plain `Wait` reads only the last line,
   which is the prompt again by the time the output has printed.
-- **Keep setup off screen.** Put environment setup between `Hide` and `Ctrl+L` `Show`
-  (`Hide` stops frames but leaves the typed text on screen; `Ctrl+L` clears it), or in a
-  helper script outside the checkout, so the screenshot shows only the command the claim
-  is about.
+- **Keep setup off screen**: `Hide`, the setup, `Enter`, `Ctrl+L`, `Show`. `Hide` stops
+  frames but leaves the typed text on screen; `Ctrl+L` clears it.
 - **Quote absolute paths.** The tape parser splits an unquoted path at `-`.
 - **Fix the size.** Keep Width, Height and FontSize identical for before and after, and
   make Height hold the whole command and its output; anything taller scrolls off the
@@ -130,12 +133,15 @@ Screenshot "/abs/store/files/status-1000-a3f9-after.png"
 - **Look at the PNG** before writing the entry. It must show the claim, and a tape that
   timed out writes no file.
 
-The PNG is `kind: screenshot`, named and paired with its before capture like a browser
-screenshot. When motion or interaction is the claim (a prompt answered, a live redraw),
-add `Output "/abs/store/files/{slug}-{width}-{suffix}-after.gif"` to the tape (without
-`Output`, VHS writes no GIF) and record the GIF as `kind: recording`, with the PNG of its
-final frame as a separate screenshot entry. When `vhs` is not on `PATH`, capture an excerpt instead and say `vhs not installed`
-in `command`.
+The PNG is `kind: screenshot`, paired with its before capture like a browser screenshot.
+When motion or interaction is the claim (a prompt answered, a live redraw), add
+`Output "/abs/store/files/{slug}-{width}-{suffix}-after.gif"` to the after tape (without
+`Output`, VHS writes no GIF) and record the GIF as `kind: recording` with `before: null`;
+the PNG pair carries the comparison.
+
+When `vhs` or a tool it drives (`ttyd`, `ffmpeg`, Chrome) is missing or fails to start,
+capture an excerpt instead, and record its real command with the reason appended:
+`<command>  # terminal screenshot unavailable: <reason>`.
 
 **Before captures** are the default whenever the change alters something that existed at
 the merge base: a reviewer judges a change by comparing it. Capture the same view or
