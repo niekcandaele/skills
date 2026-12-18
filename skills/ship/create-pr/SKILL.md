@@ -369,7 +369,9 @@ to do:
 
 - **Verified** — `- [x] … — verified at {sha7}` with a fresh entry's evidence folded
   under it. Screenshots go in a Before | After table; a `before: "new-feature"` entry
-  shows After alone, labelled as new. Output goes in a fenced excerpt.
+  shows After alone, labelled as new. A `recording` (GIF) goes below the table in its
+  own folded `<details><summary>Recording</summary>`, so it plays only when opened.
+  Output goes in a fenced excerpt.
 - **Failed** — `- [ ] ✗ … — FAILED at {sha7}` with its evidence open (`<details open>`),
   and a matching line in the Summary. A failure is never folded away.
 - **Unverified** — `- [ ] … — not verified by agent: {reason}`. The reason is concrete:

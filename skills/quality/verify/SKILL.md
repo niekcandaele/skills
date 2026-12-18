@@ -898,6 +898,7 @@ Exercise the changes end-to-end:
    - API/backend changes → make actual API calls via curl, verify responses and data state
    - Data/search/indexing changes → trigger operations, query services via CLI tools to verify data was written/indexed
    - Job/worker changes → trigger jobs, verify side effects via database/service queries
+   - CLI/terminal changes → run the command; render a terminal screenshot with VHS when the look of the output is the claim
    - Mixed → exercise through all affected interfaces
 4. Verify data flows end-to-end — don't stop at "endpoint returns 200", follow data through the system
 5. Report whether the specific changes actually work with real data
@@ -914,9 +915,10 @@ If you hit a barrier (can't start, need credentials, unclear what to test, no en
 
 {At --depth=light, and unless --skip-visual was passed:}
 VISUAL LENS: ACTIVE
-If your exercise path went through rendered UI in a browser, also look at what you rendered
-and report visual defects, following your skill's visual lens section. If you exercised the
-feature through an API, a CLI, a job, or the database, there is nothing rendered to look at —
+If your exercise path went through rendered UI in a browser or a VHS-rendered terminal, also
+look at what you rendered and report visual defects, following your skill's visual lens
+section. If you exercised the feature through an API, plain CLI output, a job, or the
+database, there is nothing rendered to look at —
 say so and move on.
 
 {At --depth=deep:}

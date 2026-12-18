@@ -134,6 +134,9 @@ Analyze the changed files to classify what kind of exercise is needed:
 **Data/Search/Indexing changes** (search indices, data pipelines, sync workers):
 → Trigger the operation, then query the service to verify data was actually written/indexed correctly
 
+**CLI/terminal changes** (commands, their output, prompts, TUIs, statuslines, shell config):
+→ Run the command in a terminal. Plain output is an excerpt; output whose look is the claim gets a terminal screenshot (section 4c)
+
 **Background jobs/workers** (queue processors, cron jobs, async tasks):
 → Trigger the job via its entry point (API call, CLI command), then verify side effects occurred
 
@@ -292,8 +295,9 @@ the `visual-verify` skill owns visual review; do not duplicate it. When the prom
 `VISUAL LENS: INACTIVE`, or says nothing about a visual lens at all, skip this section.
 
 **The trigger is what you actually did, not what the files were called.** If you exercised the
-feature through a browser and looked at rendered pages, look at them properly. If you
-exercised it through an API, a CLI, a job, or the database, nothing was rendered — record
+feature through a browser and looked at rendered pages, or rendered a terminal through VHS
+(section 4c), look at them properly. If you exercised it through an API, plain CLI output, a
+job, or the database, nothing was rendered — record
 `visual lens: no rendered output in this exercise path` and move on. A change that merely sits
 near the UI is exactly one whose exercise path never reached a screen.
 
@@ -350,6 +354,14 @@ pipeline's threshold decide what happens to them. Your `## Status:` line stays s
 whether the feature **works when used**. A misaligned card grid is not a broken feature, and a
 pipeline that treats it as one will spend rounds polishing pixels while calling it a functional
 failure.
+
+### 4c. Terminal Exercise Path
+
+Use this path for claims about how terminal output looks. Capture each such claim as a
+terminal screenshot, before and after, following the `evidence` skill's **Terminal
+screenshots** section, and judge pass or fail from the PNGs and the command's text output.
+A change with no app behind it (a script, a shell config, a statusline) has nothing to
+start, so section 3 does not apply.
 
 ### 5. Backend Exercise Path
 
