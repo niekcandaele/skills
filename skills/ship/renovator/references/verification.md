@@ -82,11 +82,13 @@ In a git worktree on a fresh branch off the PR head, so the sweep's other agents
 repository's own working tree stay untouched:
 
 ```bash
-# where `command -v wt` succeeds; prints the path
+# where `wt new --help` and `wt rm --help` both succeed (Worktrunk's `wt` fails them); prints the path
 wt new renovator/pr-<n> --base <pr-head-sha>
-# otherwise
-git worktree add "$(mktemp -d)" -b renovator/pr-<n> <pr-head-sha>
+# otherwise; prints the path
+dir=$(mktemp -d) && git worktree add "$dir" -b renovator/pr-<n> <pr-head-sha> && echo "$dir"
 ```
+
+Record the printed path: shell variables do not survive between tool calls.
 
 Remove it with `wt rm <path>`, else `git worktree remove --force <path>` and
 `git worktree prune`.

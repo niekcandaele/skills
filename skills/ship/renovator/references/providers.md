@@ -89,7 +89,7 @@ sed -i 's/- \[ \] <!-- rebase-check -->/- [x] <!-- rebase-check -->/' "$BODY"
 gh -R "$REPO" pr edit "$N" --body-file "$BODY"
 
 # GitLab
-glab api "projects/$PROJECT/merge_requests/$N" --method PUT --field description@"$BODY"
+glab api "projects/$PROJECT/merge_requests/$N" --method PUT --field description=@"$BODY"
 ```
 
 **Dependabot** takes a comment command: post `@dependabot rebase` as a new comment. **GitLab
@@ -107,12 +107,12 @@ COMMENT=$(mktemp)   # holds the comment body; rm -f "$COMMENT" when the upsert i
 # GitHub — find it, then PATCH that id, or POST a new one
 gh -R "$REPO" api "repos/$REPO_PATH/issues/$N/comments" --paginate \
   --jq '.[] | select(.body | startswith("<!-- renovator -->")) | {id, updated_at}'
-gh api "repos/$REPO_PATH/issues/comments/$ID" --method PATCH --field body@"$COMMENT"
+gh api "repos/$REPO_PATH/issues/comments/$ID" --method PATCH --field body=@"$COMMENT"
 gh -R "$REPO" pr comment "$N" --body-file "$COMMENT"          # first sweep only
 
 # GitLab
 glab api "projects/$PROJECT/merge_requests/$N/notes?per_page=100"
-glab api "projects/$PROJECT/merge_requests/$N/notes/$NOTE_ID" --method PUT --field body@"$COMMENT"
+glab api "projects/$PROJECT/merge_requests/$N/notes/$NOTE_ID" --method PUT --field body=@"$COMMENT"
 ```
 
 Record the returned comment URL and its `updated_at` — the replies are read against it.

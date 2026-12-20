@@ -773,9 +773,13 @@ once" spends the most effort on the least promising work.
 
 **A failed issue keeps its PR and its branch.** Do not close the PR, do not delete the
 branch. Its worktree is another matter: once the issue is abandoned or failed with no PR
-for a human to pick up, remove the worktree (`wt rm <path>` where `command -v wt`
-succeeds, else `git worktree remove --force <path>` and `git worktree prune`). A worktree
-whose PR is open stays; the machine's reaper collects it after the merge. It also keeps its tracker issue open, with the terminal comment from **Publishing
+for a human to pick up, remove the worktree with `wt rm <path>` where the helper exists (detection in the evidence
+skill); it snapshots the working state before removing. Without the helper, keep a worktree
+that has uncommitted or unpushed changes and name it in the run summary for the human; remove
+only a clean one (`git worktree remove <path>`, then `git worktree prune`). A worktree
+whose PR is open stays. Collecting it after the merge is the job of a reaper outside this
+skill (the user's machine runs one daily from their dotfiles); on a machine without one,
+remove the issue's worktree once its PR merges, via `wt rm` or the git fallback. It also keeps its tracker issue open, with the terminal comment from **Publishing
 tracker state** naming the PR and the reason. The work is real and a human will pick it up.
 The issue stays incomplete in the graph, so its dependents become **stranded**.
 
@@ -1081,7 +1085,7 @@ run.json               status blocks, approved HEAD SHA, pending merge-queue wor
 ```
 
 The state dir holds state, never checkouts. A worktree an agent needs goes through
-`isolation: "worktree"`, or `wt new` where `command -v wt` succeeds, else `git worktree add`
+`isolation: "worktree"`, or `wt new` where the helper exists (detection in the evidence skill), else `git worktree add`
 into a `mktemp -d` directory, and is removed when its issue is done with it.
 
 `epic-context.md` and every report under `epic-verify/` are paths you hand to sub-agents and

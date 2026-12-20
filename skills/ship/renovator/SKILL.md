@@ -246,7 +246,7 @@ text it worked from.
 
 1. Take a final `check-ci --pr=<ref> --once` for every PR sitting at `waiting`, and promote
    any that has since gone green and mergeable through the Phase 3 merge steps.
-2. Remove every worktree the run created — `wt rm <path>` where `command -v wt` succeeds,
+2. Remove every worktree the run created — `wt rm <path>` where the helper exists (`references/verification.md`),
    else `git worktree remove --force <path>` then `git worktree prune` — on **every** path
    out of this phase, including the one where an agent failed.
 3. Print the run table:

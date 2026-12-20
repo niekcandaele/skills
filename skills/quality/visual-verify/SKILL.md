@@ -191,7 +191,7 @@ if [ -z "$CHROME" ] && npx playwright install chromium >/dev/null 2>&1; then
   cand="$(find "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -maxdepth 6 -type f \( -name chrome -o -name 'chrome-headless-shell*' \) 2>/dev/null | sort -V | tail -1)"
   [ -n "$cand" ] && [ -x "$cand" ] && CHROME="$cand"
 fi
-TMP_PROFILE="$(mktemp -d)"   # throwaway Chrome profile; screenshots go to $OUT_DIR
+TMP_PROFILE="$(mktemp -d)"; echo "$TMP_PROFILE"   # throwaway Chrome profile; record the path for cleanup; screenshots go to $OUT_DIR
 
 "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
   --window-size=1440,2400 --virtual-time-budget=10000 \
@@ -199,7 +199,7 @@ TMP_PROFILE="$(mktemp -d)"   # throwaway Chrome profile; screenshots go to $OUT_
   --user-data-dir="$TMP_PROFILE" \
   --screenshot="$OUT_DIR/target-1440-after.png" "$URL_OR_FILE"
 # repeat with --window-size=390,2400
-rm -rf "$TMP_PROFILE"   # after the last capture
+rm -rf <printed TMP_PROFILE path>   # after the last capture
 ```
 
 Caveat: `--screenshot` captures the window, not the full page. Start at height
