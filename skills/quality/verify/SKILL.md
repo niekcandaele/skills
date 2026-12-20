@@ -867,7 +867,8 @@ Focus on failures caused by the scoped changes.
 If failures are unrelated to scope, note that explicitly.
 
 For each failure, determine whether the scoped changes caused it or whether it was already
-there. Check out {scope.mergeBase} in a scratch worktree and run the same command against it.
+there. Check out {scope.mergeBase} in a scratch worktree (created and removed as the evidence skill's
+Before captures describe) and run the same command against it.
 Report, per failure:
   PRE_EXISTING: yes | no | undetermined
   COMMAND: <the exact command you ran>
@@ -906,7 +907,7 @@ Exercise the changes end-to-end:
 EVIDENCE_DIR: {EVIDENCE_DIR}
 Save what you observe per the evidence skill and report the entry ids with each result, including
 each issue verification and each custom gate. Capture before evidence from {scope.mergeBase} (a scratch
-worktree, started the same way) for anything that existed before the change; brand-new features
+worktree, started the same way and removed after the capture, per the evidence skill) for anything that existed before the change; brand-new features
 have no before.
 
 If you hit a barrier (can't start, need credentials, unclear what to test, no engineer skill for complex backend):

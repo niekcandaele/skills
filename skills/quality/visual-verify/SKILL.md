@@ -191,7 +191,7 @@ if [ -z "$CHROME" ] && npx playwright install chromium >/dev/null 2>&1; then
   cand="$(find "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -maxdepth 6 -type f \( -name chrome -o -name 'chrome-headless-shell*' \) 2>/dev/null | sort -V | tail -1)"
   [ -n "$cand" ] && [ -x "$cand" ] && CHROME="$cand"
 fi
-TMP_PROFILE="$(mktemp -d)"   # throwaway Chrome profile; screenshots go to $OUT_DIR
+TMP_PROFILE="$(mktemp -d)"; echo "$TMP_PROFILE"   # throwaway Chrome profile; record the path for cleanup; screenshots go to $OUT_DIR
 
 "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
   --window-size=1440,2400 --virtual-time-budget=10000 \
@@ -199,6 +199,7 @@ TMP_PROFILE="$(mktemp -d)"   # throwaway Chrome profile; screenshots go to $OUT_
   --user-data-dir="$TMP_PROFILE" \
   --screenshot="$OUT_DIR/target-1440-after.png" "$URL_OR_FILE"
 # repeat with --window-size=390,2400
+rm -rf <printed TMP_PROFILE path>   # after the last capture
 ```
 
 Caveat: `--screenshot` captures the window, not the full page. Start at height
@@ -392,8 +393,10 @@ Scoped files are Astro pages; `just up` absent, `npm run dev` failed (port 4321 
 
 If you started the app, shut it down when done (`docker compose down`, kill
 the background dev-server process). If it was already running when you
-arrived, leave it exactly as you found it. Chrome profiles under `mktemp -d`
-clean themselves up with the session; the evidence store's screenshots stay.
+arrived, leave it exactly as you found it. Remove the
+Chrome profile you made under `mktemp -d` by its literal path (shell variables do not
+survive between tool calls); the evidence store's
+screenshots stay. A merge-base worktree you created is removed too, per the evidence skill.
 Never leave a server running that you started.
 
 ## What NOT To Do

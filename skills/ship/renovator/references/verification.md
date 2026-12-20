@@ -82,8 +82,16 @@ In a git worktree on a fresh branch off the PR head, so the sweep's other agents
 repository's own working tree stay untouched:
 
 ```bash
-git worktree add <path> -b renovator/pr-<n> <pr-head-sha>
+# where `wt new --help` and `wt rm --help` both succeed (Worktrunk's `wt` fails them); prints the path
+wt new renovator/pr-<n> --base <pr-head-sha>
+# otherwise; prints the path
+dir=$(mktemp -d) && git worktree add "$dir" -b renovator/pr-<n> <pr-head-sha> && echo "$dir"
 ```
+
+Record the printed path: shell variables do not survive between tool calls.
+
+Remove it with `wt rm <path>`, else `git worktree remove --force <path>` and
+`git worktree prune`.
 
 An agent that starts the application needs its own `ENV_INDEX` under the engineer skill's
 port contract. The worktree is removed in Phase 5 on every path, including failure.

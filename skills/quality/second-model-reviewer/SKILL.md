@@ -498,8 +498,11 @@ backend's last result:
 `<STATUS>` is `COMPLETED`, `BACKEND_TAMPERED`, or the BLOCKED reason. Skip it for
 `NO_BACKEND_AVAILABLE` and `SKIPPED_UNSUPPORTED_SCOPE`, where no backend ran.
 
-**Cleanup:** delete `$TMP_REVIEW_DIR` only after `backend.exit` exists and you have finished
-parsing. If the marker never appeared, leave the workspace on disk and name it in your report.
+**Cleanup:** once `backend.exit` exists and the verdict is parsed and written into your
+report, run `rm -rf <literal temp path>` — on `COMPLETED`, `BACKEND_TAMPERED` and every
+BLOCKED reason where the marker exists. The workspace is a clone, so removing it leaves the
+source repo untouched. If the marker never appeared, leave the workspace on disk and name it
+in your report.
 
 ## Output Format
 

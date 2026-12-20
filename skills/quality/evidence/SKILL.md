@@ -148,10 +148,17 @@ human or a later screenshot checks it.
 
 **Before captures** are the default whenever the change alters something that existed at
 the merge base: a reviewer judges a change by comparing it. Capture the same view or
-command against the merge base in a scratch worktree
-(`git worktree add --detach <tmp> <merge-base>`), with `--evidence-dir` pointing at this
-store. Run the two instances one at a time: stop the current app, start the merge-base
-one, capture, stop it, and restart the current one. Two copies of one app collide on
+command against the merge base in a scratch worktree, with `--evidence-dir` pointing at
+this store. The user's `wt` helper is present only when `wt new --help` and `wt rm --help`
+both succeed (Worktrunk also installs a `wt`, with different commands). With the helper,
+create the worktree with `wt new <scratch-name> --base <merge-base>`; it prints the path.
+Otherwise run
+`dir=$(mktemp -d) && git worktree add --detach "$dir" <merge-base> && echo "$dir"`.
+Record the printed path for the captures and the cleanup: shell variables do not survive
+between tool calls. Remove it once the captures are saved: `wt rm <path>` (it snapshots the
+working state first), else `git worktree remove --force <path>` then `git worktree prune`.
+Run the two instances one at a time: stop the current app, start the merge-base one,
+capture, stop it, and restart the current one. Two copies of one app collide on
 ports and share database state. Record `before: "new-feature"` when the thing did not
 exist at the merge base, and say so in the claim. When there is no merge base (a
 non-branch scope) or the before instance cannot be run, record `before: null` and state
