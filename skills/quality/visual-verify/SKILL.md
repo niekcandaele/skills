@@ -199,6 +199,7 @@ TMP_PROFILE="$(mktemp -d)"   # throwaway Chrome profile; screenshots go to $OUT_
   --user-data-dir="$TMP_PROFILE" \
   --screenshot="$OUT_DIR/target-1440-after.png" "$URL_OR_FILE"
 # repeat with --window-size=390,2400
+rm -rf "$TMP_PROFILE"   # after the last capture
 ```
 
 Caveat: `--screenshot` captures the window, not the full page. Start at height
@@ -392,8 +393,10 @@ Scoped files are Astro pages; `just up` absent, `npm run dev` failed (port 4321 
 
 If you started the app, shut it down when done (`docker compose down`, kill
 the background dev-server process). If it was already running when you
-arrived, leave it exactly as you found it. Chrome profiles under `mktemp -d`
-clean themselves up with the session; the evidence store's screenshots stay.
+arrived, leave it exactly as you found it. Remove the
+Chrome profile you made under `mktemp -d` by its literal path (shell variables do not
+survive between tool calls); the evidence store's
+screenshots stay. A merge-base worktree you created is removed too, per the evidence skill.
 Never leave a server running that you started.
 
 ## What NOT To Do

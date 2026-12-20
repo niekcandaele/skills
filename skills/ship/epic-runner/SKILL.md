@@ -772,7 +772,10 @@ The expensive failures are the least likely to succeed on a rerun, so a blanket 
 once" spends the most effort on the least promising work.
 
 **A failed issue keeps its PR and its branch.** Do not close the PR, do not delete the
-branch. It also keeps its tracker issue open, with the terminal comment from **Publishing
+branch. Its worktree is another matter: once the issue is abandoned or failed with no PR
+for a human to pick up, remove the worktree (`wt rm <path>` where `command -v wt`
+succeeds, else `git worktree remove --force <path>` and `git worktree prune`). A worktree
+whose PR is open stays; the machine's reaper collects it after the merge. It also keeps its tracker issue open, with the terminal comment from **Publishing
 tracker state** naming the PR and the reason. The work is real and a human will pick it up.
 The issue stays incomplete in the graph, so its dependents become **stranded**.
 
@@ -1076,6 +1079,10 @@ epic-context.md        completed / current / remaining issues, handed to planner
 epic-verify/{n}.json   the verification report for each finalization round
 run.json               status blocks, approved HEAD SHA, pending merge-queue work, inferred edges, CI-fix counts, epic branch creation time, sync history, failure reasons, and any halt
 ```
+
+The state dir holds state, never checkouts. A worktree an agent needs goes through
+`isolation: "worktree"`, or `wt new` where `command -v wt` succeeds, else `git worktree add`
+into a `mktemp -d` directory, and is removed when its issue is done with it.
 
 `epic-context.md` and every report under `epic-verify/` are paths you hand to sub-agents and
 never read yourself. The first carries knowledge between issues; the rest are verification

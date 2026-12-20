@@ -83,12 +83,13 @@ this git reading answers it even where the policy is not.
 body — read the body, replace the unticked marker with the ticked one, write it back:
 
 ```bash
-gh -R "$REPO" pr view "$N" --json body --jq .body > /tmp/body.md
-sed -i 's/- \[ \] <!-- rebase-check -->/- [x] <!-- rebase-check -->/' /tmp/body.md
-gh -R "$REPO" pr edit "$N" --body-file /tmp/body.md
+BODY=$(mktemp)   # rm -f "$BODY" when the edit is done
+gh -R "$REPO" pr view "$N" --json body --jq .body > "$BODY"
+sed -i 's/- \[ \] <!-- rebase-check -->/- [x] <!-- rebase-check -->/' "$BODY"
+gh -R "$REPO" pr edit "$N" --body-file "$BODY"
 
 # GitLab
-glab api "projects/$PROJECT/merge_requests/$N" --method PUT --field description@/tmp/body.md
+glab api "projects/$PROJECT/merge_requests/$N" --method PUT --field description@"$BODY"
 ```
 
 **Dependabot** takes a comment command: post `@dependabot rebase` as a new comment. **GitLab
@@ -102,15 +103,16 @@ ticked again. Tick it after every push the run makes.
 One comment per PR, found by its `<!-- renovator -->` first line and **edited in place**.
 
 ```bash
+COMMENT=$(mktemp)   # holds the comment body; rm -f "$COMMENT" when the upsert is done
 # GitHub — find it, then PATCH that id, or POST a new one
 gh -R "$REPO" api "repos/$REPO_PATH/issues/$N/comments" --paginate \
   --jq '.[] | select(.body | startswith("<!-- renovator -->")) | {id, updated_at}'
-gh api "repos/$REPO_PATH/issues/comments/$ID" --method PATCH --field body@/tmp/comment.md
-gh -R "$REPO" pr comment "$N" --body-file /tmp/comment.md          # first sweep only
+gh api "repos/$REPO_PATH/issues/comments/$ID" --method PATCH --field body@"$COMMENT"
+gh -R "$REPO" pr comment "$N" --body-file "$COMMENT"          # first sweep only
 
 # GitLab
 glab api "projects/$PROJECT/merge_requests/$N/notes?per_page=100"
-glab api "projects/$PROJECT/merge_requests/$N/notes/$NOTE_ID" --method PUT --field body@/tmp/comment.md
+glab api "projects/$PROJECT/merge_requests/$N/notes/$NOTE_ID" --method PUT --field body@"$COMMENT"
 ```
 
 Record the returned comment URL and its `updated_at` — the replies are read against it.

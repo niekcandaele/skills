@@ -246,9 +246,9 @@ text it worked from.
 
 1. Take a final `check-ci --pr=<ref> --once` for every PR sitting at `waiting`, and promote
    any that has since gone green and mergeable through the Phase 3 merge steps.
-2. Remove every worktree the run created and prune the administrative files —
-   `git worktree remove <path>` then `git worktree prune` — on **every** path out of this
-   phase, including the one where an agent failed.
+2. Remove every worktree the run created — `wt rm <path>` where `command -v wt` succeeds,
+   else `git worktree remove --force <path>` then `git worktree prune` — on **every** path
+   out of this phase, including the one where an agent failed.
 3. Print the run table:
 
 ```
@@ -436,7 +436,7 @@ another harness, swap this section and leave everything else alone.
 | Capability | Claude Code |
 |---|---|
 | Spawn an isolated sub-context | `Agent` tool |
-| Give a sub-agent its own checkout | `isolation: "worktree"` on `Agent`, else `git worktree add` |
+| Give a sub-agent its own checkout | `isolation: "worktree"` on `Agent`, else `wt new` / `git worktree add` (see `references/verification.md`) |
 | Invoke another skill | `Skill` tool |
 | Choose a cost tier per sub-agent | `model` on `Agent` |
 
